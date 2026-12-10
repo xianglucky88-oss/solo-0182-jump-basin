@@ -1,6 +1,6 @@
 # 连续时间跳转过程推演
 
-由有限状态稀疏速率、日程及初始分布计算瞬态、首达和占据奖励，带离散跳数截断误差、分段结果及事件轨迹。
+给定有限状态生成元和初始概率，计算首达、停留和阶段传播；由稀疏快照平滑隐路径并估计绑定速率。
 
 ## 运行
 
@@ -11,7 +11,7 @@ python3 -m compileall -q jumpbasin examples
 python3 -m examples.workflows all
 ```
 
-`Generator` 按状态和物理边定义跳率，`evolve` 和 `evolve_schedule` 返回瞬时概率与时域累计停留。`first_passage`、`stationary`、`simulate` 和 `fit_observed` 处理首达、平稳、物理路径和暴露拟合。
+`Generator` 按状态和物理边定义跳率，`evolve` 和 `evolve_schedule` 返回瞬时概率与时域累计停留。`first_passage`、`stationary`、`simulate` 和 `fit_observed` 处理首达、平稳、物理路径和暴露拟合。 `smooth_snapshots` 处理带硬状态或软传感权重的时点序列。`fit_snapshots` 使用同一生成元的多条观测序列拟合受界或绑定的物理边。
 
 运行单个场景时将 `all` 替换为下面的名称。
 
@@ -28,5 +28,9 @@ python3 -m examples.workflows all
 | `checkpoints` | 重复时标返回同一快照且保留请求顺序 |
 | `tiny-rate` | 极小正速率下保留有效停留时间 |
 | `window-budget` | 超限时按预检结果退出 |
+| `snapshot-likelihood` | 边缘化两个观测时刻之间的所有路径，提供绝对似然尾项 |
+| `conditional-dwell` | 从端点证据计算条件驻留时长和物理跳数，排除虚跳 |
+| `snapshot-smoothing` | 后续观测回传到早期状态，并保留软观测的权重 |
+| `grouped-snapshot-fit` | 用条件统计量估计绑定边的共同速率，用真实似然检查迭代 |
 
 见 [计算规格](PROJECT_SPEC.md) 中的输入约定、数值与资源边界。

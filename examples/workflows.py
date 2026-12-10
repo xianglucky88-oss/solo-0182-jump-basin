@@ -120,9 +120,58 @@ def window_budget():
     raise AssertionError('window budget ignored')
 
 
+
+def _snapshot_generator():
+    from jumpbasin import Generator, Rate
+
+    return Generator(('ready', 'done'), (Rate('ready', 'done', .7),))
+
+
+def snapshot_likelihood():
+    from math import exp, expm1
+    from jumpbasin import Snapshot, SnapshotPath, smooth_snapshots
+
+    report = smooth_snapshots(_snapshot_generator(), SnapshotPath('ready', (Snapshot(2, 'done'),)))
+    expected = -expm1(-1.4)
+    assert abs(exp(report.log_likelihood) - expected) < 1e-10
+    return report.log_likelihood, report.log_likelihood_upper
+
+
+def conditional_dwell():
+    from math import expm1
+    from jumpbasin import Snapshot, SnapshotPath, smooth_snapshots
+
+    report = smooth_snapshots(_snapshot_generator(), SnapshotPath('ready', (Snapshot(2, 'done'),)))
+    expected = 1 / .7 - 2 / expm1(1.4)
+    assert abs(report.dwell[0][0] - expected) < 1e-10 and abs(report.jumps[0][0] - 1) < 1e-10
+    return report.dwell, report.jumps
+
+
+def snapshot_smoothing():
+    from math import expm1
+    from jumpbasin import Snapshot, SnapshotPath, smooth_snapshots
+
+    path = SnapshotPath('ready', (Snapshot(1, {'ready': 1, 'done': 1}), Snapshot(2, 'done')))
+    report = smooth_snapshots(_snapshot_generator(), path)
+    assert abs(report.smoothed[0][1] - expm1(-.7) / expm1(-1.4)) < 1e-10
+    return report.smoothed
+
+
+def grouped_snapshot_fit():
+    from math import log
+    from jumpbasin import Generator, Rate, RateGroup, Snapshot, SnapshotPath, fit_snapshots
+
+    generator = Generator(('a', 'b', 'done'), (Rate('a', 'done', .3), Rate('b', 'done', .3)))
+    paths = (SnapshotPath('a', (Snapshot(1, 'done'),), 3), SnapshotPath('b', (Snapshot(1, 'b'),), 2))
+    group = RateGroup((('a', 'done'), ('b', 'done')))
+    report = fit_snapshots(generator, paths, (group,), iterations=24)
+    assert abs(report.steps[-1].group_rates[0] + log(.4)) < 3e-6
+    return report.steps[-1].group_rates, report.stop
+
 WORKFLOWS = (transient, passages, chronology, spatial_flow, communicating, physical_trace,
              fitted_rates, exact_boundary, checkpoints, tiny_rate, window_budget)
 
+WORKFLOWS += (snapshot_likelihood, conditional_dwell, snapshot_smoothing, grouped_snapshot_fit,)
 
 def main():
     from argparse import ArgumentParser

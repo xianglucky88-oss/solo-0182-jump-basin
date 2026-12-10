@@ -51,6 +51,22 @@
     {
       "workflow_id": "window-budget",
       "command": "python3 -m examples.workflows window-budget"
+    },
+    {
+      "workflow_id": "snapshot-likelihood",
+      "command": "python3 -m examples.workflows snapshot-likelihood"
+    },
+    {
+      "workflow_id": "conditional-dwell",
+      "command": "python3 -m examples.workflows conditional-dwell"
+    },
+    {
+      "workflow_id": "snapshot-smoothing",
+      "command": "python3 -m examples.workflows snapshot-smoothing"
+    },
+    {
+      "workflow_id": "grouped-snapshot-fit",
+      "command": "python3 -m examples.workflows grouped-snapshot-fit"
     }
   ]
 }

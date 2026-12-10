@@ -27,6 +27,15 @@
       ]
     },
     {
+      "id": "bridge_series",
+      "path": "jumpbasin/bridge_series.py",
+      "responsibility": "Forward and reverse uniformization with sufficient statistics for each short window.",
+      "entries": [
+        "action",
+        "window_statistics"
+      ]
+    },
+    {
       "id": "classes",
       "path": "jumpbasin/classes.py",
       "responsibility": "Kosaraju decomposition of generator support and recurrent classes.",
@@ -146,6 +155,17 @@
       ]
     },
     {
+      "id": "observation_plan",
+      "path": "jumpbasin/observation_plan.py",
+      "responsibility": "Split each observation gap while bounding the work of the full path.",
+      "entries": [
+        "Work",
+        "ObservationWindow",
+        "ObservationPlan",
+        "make_plan"
+      ]
+    },
+    {
       "id": "occupancy",
       "path": "jumpbasin/occupancy.py",
       "responsibility": "Expose conditional mean occupation fractions and the lost time budget.",
@@ -217,6 +237,36 @@
       "responsibility": "Exact exponential holding, followed by a physical jump lottery.",
       "entries": [
         "simulate"
+      ]
+    },
+    {
+      "id": "smoothing",
+      "path": "jumpbasin/smoothing.py",
+      "responsibility": "Infer hidden state probabilities, dwell times and physical jumps from snapshots.",
+      "entries": [
+        "NoSnapshotSupport",
+        "SnapshotEvidence",
+        "smooth_snapshots"
+      ]
+    },
+    {
+      "id": "snapshot_fit",
+      "path": "jumpbasin/snapshot_fit.py",
+      "responsibility": "EM for unobserved CTMC paths with shared and bounded physical rates.",
+      "entries": [
+        "RateGroup",
+        "SnapshotFitStep",
+        "SnapshotFit",
+        "fit_snapshots"
+      ]
+    },
+    {
+      "id": "snapshots",
+      "path": "jumpbasin/snapshots.py",
+      "responsibility": "Discrete observations of a continuous path, with optional soft sensors.",
+      "entries": [
+        "Snapshot",
+        "SnapshotPath"
       ]
     },
     {
@@ -453,6 +503,81 @@
       "success": "超限时按预检结果退出",
       "failure": "总窗数超限不开展部分传播",
       "verification": "python3 -m examples.workflows window-budget"
+    },
+    {
+      "id": "snapshot-likelihood",
+      "name": "边缘化两个观测时刻之间的所有路径",
+      "entry": "examples.workflows.snapshot_likelihood",
+      "module_ids": [
+        "snapshots",
+        "observation_plan",
+        "smoothing",
+        "bridge_series",
+        "poisson"
+      ],
+      "steps": [
+        "运行 snapshot-likelihood 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "边缘化两个观测时刻之间的所有路径，提供绝对似然尾项",
+      "failure": "把观测间隙视为无跳或丢失截断上界",
+      "verification": "python3 -m examples.workflows snapshot-likelihood"
+    },
+    {
+      "id": "conditional-dwell",
+      "name": "从端点证据计算条件驻留时长和物理跳数",
+      "entry": "examples.workflows.conditional_dwell",
+      "module_ids": [
+        "snapshots",
+        "bridge_series",
+        "smoothing",
+        "kernel"
+      ],
+      "steps": [
+        "运行 conditional-dwell 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "从端点证据计算条件驻留时长和物理跳数，排除虚跳",
+      "failure": "将均匀化自环计成实际事件",
+      "verification": "python3 -m examples.workflows conditional-dwell"
+    },
+    {
+      "id": "snapshot-smoothing",
+      "name": "后续观测回传到早期状态",
+      "entry": "examples.workflows.snapshot_smoothing",
+      "module_ids": [
+        "snapshots",
+        "observation_plan",
+        "smoothing",
+        "bridge_series",
+        "distribution"
+      ],
+      "steps": [
+        "运行 snapshot-smoothing 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "后续观测回传到早期状态，并保留软观测的权重",
+      "failure": "将滤波边际当成平滑边际",
+      "verification": "python3 -m examples.workflows snapshot-smoothing"
+    },
+    {
+      "id": "grouped-snapshot-fit",
+      "name": "用条件统计量估计绑定边的共同速率",
+      "entry": "examples.workflows.grouped_snapshot_fit",
+      "module_ids": [
+        "snapshot_fit",
+        "smoothing",
+        "bridge_series",
+        "generators",
+        "rates"
+      ],
+      "steps": [
+        "运行 grouped-snapshot-fit 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "用条件统计量估计绑定边的共同速率，用真实似然检查迭代",
+      "failure": "共享边的暴露量归属错误",
+      "verification": "python3 -m examples.workflows grouped-snapshot-fit"
     }
   ],
   "complexity": {
@@ -466,7 +591,11 @@
       "强连通闭类",
       "删失路径似然",
       "暴露时长拟合",
-      "签名奖励区间"
+      "签名奖励区间",
+      "前向后向快照推断",
+      "泊松插入积分",
+      "条件路径统计",
+      "共享速率 EM"
     ]
   }
 }
