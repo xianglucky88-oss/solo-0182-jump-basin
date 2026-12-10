@@ -1,0 +1,56 @@
+{
+  "project_shape": "library",
+  "language": "Python",
+  "runtime": "Python 3.11.2",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q jumpbasin examples",
+  "workflow_checks": [
+    {
+      "workflow_id": "transient",
+      "command": "python3 -m examples.workflows transient"
+    },
+    {
+      "workflow_id": "passages",
+      "command": "python3 -m examples.workflows passages"
+    },
+    {
+      "workflow_id": "chronology",
+      "command": "python3 -m examples.workflows chronology"
+    },
+    {
+      "workflow_id": "spatial-flow",
+      "command": "python3 -m examples.workflows spatial-flow"
+    },
+    {
+      "workflow_id": "communicating",
+      "command": "python3 -m examples.workflows communicating"
+    },
+    {
+      "workflow_id": "physical-trace",
+      "command": "python3 -m examples.workflows physical-trace"
+    },
+    {
+      "workflow_id": "fitted-rates",
+      "command": "python3 -m examples.workflows fitted-rates"
+    },
+    {
+      "workflow_id": "exact-boundary",
+      "command": "python3 -m examples.workflows exact-boundary"
+    },
+    {
+      "workflow_id": "checkpoints",
+      "command": "python3 -m examples.workflows checkpoints"
+    },
+    {
+      "workflow_id": "tiny-rate",
+      "command": "python3 -m examples.workflows tiny-rate"
+    },
+    {
+      "workflow_id": "window-budget",
+      "command": "python3 -m examples.workflows window-budget"
+    }
+  ]
+}

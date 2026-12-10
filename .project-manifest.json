@@ -1,0 +1,472 @@
+{
+  "name": "solo-0182-jump-basin",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "absorb",
+      "path": "jumpbasin/absorb.py",
+      "responsibility": "Install absorbing goals without renumbering the original states.",
+      "entries": [
+        "absorb"
+      ]
+    },
+    {
+      "id": "advance",
+      "path": "jumpbasin/advance.py",
+      "responsibility": "Propagate state and integrate occupation in the same jump-number sweep.",
+      "entries": [
+        "advance"
+      ]
+    },
+    {
+      "id": "balance_solve",
+      "path": "jumpbasin/balance_solve.py",
+      "responsibility": "Solve normalized balance equations with scaled partial pivoting.",
+      "entries": [
+        "solve"
+      ]
+    },
+    {
+      "id": "classes",
+      "path": "jumpbasin/classes.py",
+      "responsibility": "Kosaraju decomposition of generator support and recurrent classes.",
+      "entries": [
+        "classes"
+      ]
+    },
+    {
+      "id": "counterfactual",
+      "path": "jumpbasin/counterfactual.py",
+      "responsibility": "Compare normalized state-axis scenarios with signed probability changes.",
+      "entries": [
+        "compare_schedules"
+      ]
+    },
+    {
+      "id": "distribution",
+      "path": "jumpbasin/distribution.py",
+      "responsibility": "Convert external probability labels into the canonical coordinates.",
+      "entries": [
+        "distribution",
+        "labeled"
+      ]
+    },
+    {
+      "id": "evidence",
+      "path": "jumpbasin/evidence.py",
+      "responsibility": "Numerical truncation evidence belongs to the specific propagated mass.",
+      "entries": [
+        "Evolution"
+      ]
+    },
+    {
+      "id": "exposure",
+      "path": "jumpbasin/exposure.py",
+      "responsibility": "Compute observed holding time and physical transition counts.",
+      "entries": [
+        "path_statistics"
+      ]
+    },
+    {
+      "id": "flow",
+      "path": "jumpbasin/flow.py",
+      "responsibility": "Expected physical jump counts from residence time and source rates.",
+      "entries": [
+        "expected_flows"
+      ]
+    },
+    {
+      "id": "generators",
+      "path": "jumpbasin/generators.py",
+      "responsibility": "Canonical rate rows; holding rate is the sum of outward edges.",
+      "entries": [
+        "Generator"
+      ]
+    },
+    {
+      "id": "hitting",
+      "path": "jumpbasin/hitting.py",
+      "responsibility": "Treat first visits as target occupation of an absorbed chain.",
+      "entries": [
+        "FirstPassage",
+        "summarize",
+        "first_passage",
+        "scheduled_passage"
+      ]
+    },
+    {
+      "id": "integral_weights",
+      "path": "jumpbasin/integral_weights.py",
+      "responsibility": "Integrated Poisson coefficients from positive, time-scaled reverse sums.",
+      "entries": [
+        "integral_weights"
+      ]
+    },
+    {
+      "id": "itinerary",
+      "path": "jumpbasin/itinerary.py",
+      "responsibility": "Carry unnormalized lower mass across generator changes.",
+      "entries": [
+        "Itinerary",
+        "evolve_schedule"
+      ]
+    },
+    {
+      "id": "kernel",
+      "path": "jumpbasin/kernel.py",
+      "responsibility": "Build the embedded discrete chain without inventing physical self-jumps.",
+      "entries": [
+        "Kernel",
+        "uniformize",
+        "multiply"
+      ]
+    },
+    {
+      "id": "labels",
+      "path": "jumpbasin/labels.py",
+      "responsibility": "Stable state coordinates independent of edge insertion order.",
+      "entries": [
+        "index_states"
+      ]
+    },
+    {
+      "id": "landmarks",
+      "path": "jumpbasin/landmarks.py",
+      "responsibility": "Read requested horizons in caller order using sequential evolution.",
+      "entries": [
+        "landmarks"
+      ]
+    },
+    {
+      "id": "likelihood",
+      "path": "jumpbasin/likelihood.py",
+      "responsibility": "Density of observed exact jumps with right-censored final holding time.",
+      "entries": [
+        "path_likelihood"
+      ]
+    },
+    {
+      "id": "occupancy",
+      "path": "jumpbasin/occupancy.py",
+      "responsibility": "Expose conditional mean occupation fractions and the lost time budget.",
+      "entries": [
+        "occupation_fraction"
+      ]
+    },
+    {
+      "id": "paths",
+      "path": "jumpbasin/paths.py",
+      "responsibility": "Sampled or externally reported paths with explicit right censoring.",
+      "entries": [
+        "Path"
+      ]
+    },
+    {
+      "id": "poisson",
+      "path": "jumpbasin/poisson.py",
+      "responsibility": "Build full prefix weights with a geometric upper bound on the tail.",
+      "entries": [
+        "Window",
+        "window"
+      ]
+    },
+    {
+      "id": "rates",
+      "path": "jumpbasin/rates.py",
+      "responsibility": "Physical jumps carry a rate and a pair of distinct state identities.",
+      "entries": [
+        "Rate"
+      ]
+    },
+    {
+      "id": "rewards",
+      "path": "jumpbasin/rewards.py",
+      "responsibility": "Signed state rewards with a bound on absent occupancy contributions.",
+      "entries": [
+        "expected_reward"
+      ]
+    },
+    {
+      "id": "schedule",
+      "path": "jumpbasin/schedule.py",
+      "responsibility": "A schedule has strictly positive durations and one shared state axis.",
+      "entries": [
+        "Phase",
+        "validate_schedule"
+      ]
+    },
+    {
+      "id": "schedule_exposure",
+      "path": "jumpbasin/schedule_exposure.py",
+      "responsibility": "Score exact paths against chronological changes in transition rates.",
+      "entries": [
+        "scheduled_likelihood"
+      ]
+    },
+    {
+      "id": "segments",
+      "path": "jumpbasin/segments.py",
+      "responsibility": "Keep local Poisson means in a stable forward-recurrence range.",
+      "entries": [
+        "subdivision"
+      ]
+    },
+    {
+      "id": "simulation",
+      "path": "jumpbasin/simulation.py",
+      "responsibility": "Exact exponential holding, followed by a physical jump lottery.",
+      "entries": [
+        "simulate"
+      ]
+    },
+    {
+      "id": "stationary",
+      "path": "jumpbasin/stationary.py",
+      "responsibility": "Return stationary mass with a physically meaningful balance residual.",
+      "entries": [
+        "stationary"
+      ]
+    },
+    {
+      "id": "support",
+      "path": "jumpbasin/support.py",
+      "responsibility": "Reachability of physical jumps, excluding virtual self-loops.",
+      "entries": [
+        "reachable"
+      ]
+    },
+    {
+      "id": "tracefit",
+      "path": "jumpbasin/tracefit.py",
+      "responsibility": "Estimate observed physical rates separately from unidentifiable states.",
+      "entries": [
+        "fit_observed"
+      ]
+    },
+    {
+      "id": "transient",
+      "path": "jumpbasin/transient.py",
+      "responsibility": "Finite-horizon transient and occupation with explicit truncation budgets.",
+      "entries": [
+        "evolve",
+        "propagate"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "transient",
+      "name": "一向链的概率与停留量符合解析结果",
+      "entry": "examples.workflows.transient",
+      "module_ids": [
+        "generators",
+        "transient",
+        "poisson",
+        "advance",
+        "integral_weights",
+        "occupancy"
+      ],
+      "steps": [
+        "运行 transient 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "一向链的概率与停留量符合解析结果",
+      "failure": "窗口预算约束可接受的时间范围",
+      "verification": "python3 -m examples.workflows transient"
+    },
+    {
+      "id": "passages",
+      "name": "首达概率与截尾均值落在级数区间",
+      "entry": "examples.workflows.passages",
+      "module_ids": [
+        "absorb",
+        "hitting",
+        "transient",
+        "evidence"
+      ],
+      "steps": [
+        "运行 passages 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "首达概率与截尾均值落在级数区间",
+      "failure": "初始即在目标时零时首达",
+      "verification": "python3 -m examples.workflows passages"
+    },
+    {
+      "id": "chronology",
+      "name": "非交换阶段顺序改变首达或终点概率",
+      "entry": "examples.workflows.chronology",
+      "module_ids": [
+        "schedule",
+        "itinerary",
+        "counterfactual",
+        "hitting"
+      ],
+      "steps": [
+        "运行 chronology 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "非交换阶段顺序改变首达或终点概率",
+      "failure": "状态轴不同的日程拒绝对照",
+      "verification": "python3 -m examples.workflows chronology"
+    },
+    {
+      "id": "spatial-flow",
+      "name": "物理跃迁次数和签名奖励可由停留量复算",
+      "entry": "examples.workflows.spatial_flow",
+      "module_ids": [
+        "transient",
+        "advance",
+        "flow",
+        "rewards"
+      ],
+      "steps": [
+        "运行 spatial-flow 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "物理跃迁次数和签名奖励可由停留量复算",
+      "failure": "截断遗漏通过独立区间表示",
+      "verification": "python3 -m examples.workflows spatial-flow"
+    },
+    {
+      "id": "communicating",
+      "name": "唯一闭类可得平稳分布并标注可达性",
+      "entry": "examples.workflows.communicating",
+      "module_ids": [
+        "classes",
+        "support",
+        "stationary",
+        "balance_solve"
+      ],
+      "steps": [
+        "运行 communicating 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "唯一闭类可得平稳分布并标注可达性",
+      "failure": "多个闭类时拒绝唯一解",
+      "verification": "python3 -m examples.workflows communicating"
+    },
+    {
+      "id": "physical-trace",
+      "name": "物理记录回放一致",
+      "entry": "examples.workflows.physical_trace",
+      "module_ids": [
+        "simulation",
+        "paths",
+        "exposure",
+        "likelihood"
+      ],
+      "steps": [
+        "运行 physical-trace 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "物理记录回放一致，停留时间含右截尾",
+      "failure": "虚跳不计入物理次数",
+      "verification": "python3 -m examples.workflows physical-trace"
+    },
+    {
+      "id": "fitted-rates",
+      "name": "估计已暴露速率并标记无暴露状态",
+      "entry": "examples.workflows.fitted_rates",
+      "module_ids": [
+        "paths",
+        "exposure",
+        "tracefit",
+        "generators"
+      ],
+      "steps": [
+        "运行 fitted-rates 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "估计已暴露速率并标记无暴露状态",
+      "failure": "无暴露边不会当成实测零率",
+      "verification": "python3 -m examples.workflows fitted-rates"
+    },
+    {
+      "id": "exact-boundary",
+      "name": "边界时刻跳转使用新阶段速率",
+      "entry": "examples.workflows.exact_boundary",
+      "module_ids": [
+        "paths",
+        "schedule",
+        "schedule_exposure",
+        "rates"
+      ],
+      "steps": [
+        "运行 exact-boundary 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "边界时刻跳转使用新阶段速率",
+      "failure": "阶段不支持该跳转时似然为负无穷",
+      "verification": "python3 -m examples.workflows exact-boundary"
+    },
+    {
+      "id": "checkpoints",
+      "name": "重复时标返回同一快照且保留请求顺序",
+      "entry": "examples.workflows.checkpoints",
+      "module_ids": [
+        "landmarks",
+        "schedule",
+        "itinerary",
+        "distribution"
+      ],
+      "steps": [
+        "运行 checkpoints 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "重复时标返回同一快照且保留请求顺序",
+      "failure": "非正时间拒绝",
+      "verification": "python3 -m examples.workflows checkpoints"
+    },
+    {
+      "id": "tiny-rate",
+      "name": "极小正速率下保留有效停留时间",
+      "entry": "examples.workflows.tiny_rate",
+      "module_ids": [
+        "kernel",
+        "poisson",
+        "integral_weights",
+        "transient"
+      ],
+      "steps": [
+        "运行 tiny-rate 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "极小正速率下保留有效停留时间",
+      "failure": "泊松均值舍入为零时避免丢失停留",
+      "verification": "python3 -m examples.workflows tiny-rate"
+    },
+    {
+      "id": "window-budget",
+      "name": "超限时按预检结果退出",
+      "entry": "examples.workflows.window_budget",
+      "module_ids": [
+        "transient",
+        "segments",
+        "kernel",
+        "generators"
+      ],
+      "steps": [
+        "运行 window-budget 公开场景",
+        "核对返回值、状态或预算"
+      ],
+      "success": "超限时按预检结果退出",
+      "failure": "总窗数超限不开展部分传播",
+      "verification": "python3 -m examples.workflows window-budget"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "稀疏生成率生成",
+      "泊松尾截断",
+      "多窗口均匀化",
+      "停留积分",
+      "吸收首达",
+      "阶段过渡",
+      "强连通闭类",
+      "删失路径似然",
+      "暴露时长拟合",
+      "签名奖励区间"
+    ]
+  }
+}

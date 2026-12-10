@@ -1,0 +1,139 @@
+"""Reproducible examples for sparse jump process analysis."""
+from math import exp, expm1, isclose, log
+from jumpbasin import (Generator, Path, Phase, Rate, classes, compare_schedules, evolve, evolve_schedule,
+                       expected_flows, expected_reward, first_passage, fit_observed, landmarks,
+                       occupation_fraction, path_likelihood, path_statistics, reachable, scheduled_likelihood,
+                       scheduled_passage, simulate, stationary)
+
+
+def one_way(rate=2):
+    return Generator(('work', 'ready'), (Rate('work', 'ready', rate),))
+
+
+def transient():
+    """Compare transient mass and occupation with the exponential solution."""
+    result = evolve(one_way(), 'work', 2)
+    assert abs(result.probabilities()['work'] - exp(-4)) < 1e-12
+    expected = -expm1(-4) / 2
+    assert 0 <= expected - result.occupation()['work'] + 1e-14 <= result.occupancy_error + 1e-14
+    assert abs(sum(pair[0] for pair in occupation_fraction(result).values()) - 1) < 1e-9
+    return result
+
+
+def passages():
+    """Bound the probability and restricted mean of first entry."""
+    result = first_passage(one_way(), 'work', ('ready',), 2)
+    lo, hi = result.interval
+    assert lo - 1e-14 <= -expm1(-4) <= hi + 1e-14
+    assert abs(result.restricted_mean[0] + expm1(-4) / 2) < 1e-9
+    return result
+
+
+def chronology():
+    """Apply two noncommuting phases and compare chronological outcomes."""
+    model = one_way()
+    back = Generator(model.states, (Rate('ready', 'work', 1),))
+    early = (Phase(1, model), Phase(1, back))
+    late = tuple(reversed(early))
+    result = evolve_schedule(early, 'work')
+    assert isclose(result.total.terminal[1], -expm1(-2) * exp(-1), abs_tol=1e-9)
+    assert scheduled_passage(early, 'work', ('ready',)).interval[0] > .86
+    return compare_schedules(early, late, 'work')
+
+
+def spatial_flow():
+    """Account for jump flow and signed rewards using physical occupation."""
+    model = one_way()
+    result = evolve(model, 'work', 1.5)
+    flows = expected_flows(model, result)
+    reward = expected_reward(result, {'work': 2, 'ready': -1})
+    assert isclose(flows['work', 'ready'][0], -expm1(-3), abs_tol=1e-9)
+    expected = 1.5 * (-expm1(-3)) - 1.5
+    assert reward[1][0] - 1e-14 <= expected <= reward[1][1] + 1e-14
+    return flows, reward
+
+
+def communicating():
+    """Solve a unique closed class and detect a chain with two closed classes."""
+    model = Generator(('x', 'y', 'z'), (Rate('x', 'y', 2), Rate('y', 'x', 1), Rate('z', 'x', 3)))
+    mass, error = stationary(model)
+    assert isclose(mass['x'], 1 / 3) and isclose(mass['y'], 2 / 3) and mass['z'] == 0 and error < 1e-13
+    assert set(reachable(model, ('z',))) == set(model.states)
+    isolated = Generator(('x', 'y'), ())
+    try:
+        stationary(isolated)
+    except ValueError:
+        return classes(model), mass, error
+    raise AssertionError('multiple closed classes accepted as unique')
+
+
+def physical_trace():
+    """Replay a seeded jump path and distinguish physical jumps from occupation."""
+    model = one_way()
+    path = simulate(model, 'work', 9, 3)
+    assert path == simulate(model, 'work', 9, 3) and len(path.events) == 1
+    dwell, counts = path_statistics(path)
+    assert counts['work', 'ready'] == 1 and isclose(sum(dwell.values()), 9)
+    assert isclose(path_likelihood(model, path), log(2) - 2 * dwell['work'])
+    return path, dwell
+
+
+def fitted_rates():
+    """Estimate rate from jumps and censoring while preserving unobserved states."""
+    base = Generator(('x', 'y', 'z'), (Rate('x', 'y', 9), Rate('z', 'x', 2)))
+    observations = (Path('x', 3, ((1, 'y'),)), Path('x', 2, ()))
+    fitted, unseen = fit_observed(base, observations)
+    assert unseen == ('z',) and isclose(fitted.exits[0], 1 / 3) and fitted.exits[2] == 2
+    return fitted, unseen
+
+
+def exact_boundary():
+    """Score a recorded jump against the new phase at a switch time."""
+    model = (Phase(1, one_way(2)), Phase(1, one_way(4)))
+    evidence = scheduled_likelihood(model, Path('work', 2, ((1, 'ready'),)))
+    assert isclose(evidence, -2 + log(4))
+    return evidence
+
+
+def checkpoints():
+    """Return labeled horizon probabilities in caller order."""
+    model = one_way()
+    result = landmarks(model, 'work', (1, .5, 1))
+    assert result[0] == result[-1] and result[0][1] >= result[1][1]
+    assert abs(result[-1][0]['work'] - exp(-2)) < 1e-9
+    return result
+
+
+def tiny_rate():
+    """Preserve finite occupation when a jump mean rounds to zero."""
+    result = evolve(one_way(5e-324), 'work', 0.1)
+    assert result.occupied == (0.1, 0.0) and result.terminal == (1.0, 0.0)
+    return result
+
+
+def window_budget():
+    """Refuse work before opening more Poisson windows than permitted."""
+    try:
+        evolve(one_way(), 'work', 100, max_windows=1)
+    except ValueError as error:
+        return str(error)
+    raise AssertionError('window budget ignored')
+
+
+WORKFLOWS = (transient, passages, chronology, spatial_flow, communicating, physical_trace,
+             fitted_rates, exact_boundary, checkpoints, tiny_rate, window_budget)
+
+
+def main():
+    from argparse import ArgumentParser
+    choices = {workflow.__name__.replace('_', '-'): workflow for workflow in WORKFLOWS}
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('workflow', choices=(*choices, 'all'), default='all', nargs='?')
+    selected = parser.parse_args().workflow
+    cases = choices if selected == 'all' else {selected: choices[selected]}
+    for label, run in cases.items():
+        print(label, run())
+
+
+if __name__ == '__main__':
+    main()
