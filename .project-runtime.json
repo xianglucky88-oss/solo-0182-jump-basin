@@ -67,6 +67,10 @@
     {
       "workflow_id": "grouped-snapshot-fit",
       "command": "python3 -m examples.workflows grouped-snapshot-fit"
+    },
+    {
+      "workflow_id": "joint-review",
+      "command": "python3 -m examples.workflows joint-review"
     }
   ]
 }

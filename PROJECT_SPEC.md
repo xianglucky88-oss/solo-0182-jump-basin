@@ -14,6 +14,10 @@
 
 泊松均匀化的每个窗口均值至多 12。瞬时质量和停留值保留未归一的级数截断结果。`mass_error` 和 `occupancy_error` 分别描述对应的级数截断，浮点舍入另有数值误差。`stationary` 要求唯一闭类。
 
+## 分段联合评分
+
+`Fragment` 以半开区间 `[start, end)` 持有本段停留区间和确切跳转，停留必须无缝覆盖本段且互不重叠；`end` 处的右边界跳转归本段计分，使用该时刻生效的跳率。`score_fragment` 对每个状态代号在本段候选状态范围内的全部赋值，输出各方案的本地对数似然与支持状态，原始停留长度不进入 `FragmentMessage`。`joint_review` 只读各端消息：按声明的全程起止时刻与各段覆盖识别漏段和重叠，按边界事件身份合并同一次跳转并报告同身份内容冲突，对每个代号取各段候选范围的交集中仍满足“实际跳转换状态”的全程解释。两套方案共同支持的解释上，甲相对乙的有符号对数似然差由各端本地得分求和取得上下界，并返回实现上下界的全程解释及各端本地得分与支持状态；漏段、无合法解释、方案仅部分支持、共同支持为空分别给出独立状态。界限端点按 `max(1e-9, 1e-9·|参考值|)` 比较，可分辨的非零近等分余量仍判对符号；改变分段或回包次序时结果保持一致。
+
 ## 模块职责
 
 | 模块 | 职责 | 定义 |
@@ -48,6 +52,8 @@
 | `jumpbasin/simulation.py` | Exact exponential holding, followed by a physical jump lottery. | simulate |
 | `jumpbasin/smoothing.py` | Infer hidden state probabilities, dwell times and physical jumps from snapshots. | NoSnapshotSupport, SnapshotEvidence, smooth_snapshots |
 | `jumpbasin/snapshot_fit.py` | EM for unobserved CTMC paths with shared and bounded physical rates. | RateGroup, SnapshotFitStep, SnapshotFit, fit_snapshots |
+| `jumpbasin/fragments.py` | Fragment workers keep raw dwell and jumps, publishing local scores and support only. | Fragment, Jump, BoundaryEvent, FragmentMessage, LocalScore, score_fragment |
+| `jumpbasin/joint_review.py` | Joint review of fragment messages into whole-trajectory bounds without raw fragments. | JointReview, ExtremumView, joint_review |
 | `jumpbasin/snapshots.py` | Discrete observations of a continuous path, with optional soft sensors. | Snapshot, SnapshotPath |
 | `jumpbasin/stationary.py` | Return stationary mass with a physically meaningful balance residual. | stationary |
 | `jumpbasin/support.py` | Reachability of physical jumps, excluding virtual self-loops. | reachable |

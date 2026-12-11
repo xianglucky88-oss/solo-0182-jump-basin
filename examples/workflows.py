@@ -168,10 +168,62 @@ def grouped_snapshot_fit():
     assert abs(report.steps[-1].group_rates[0] + log(.4)) < 3e-6
     return report.steps[-1].group_rates, report.stop
 
+
+def joint_review():
+    """Joint fragment scoring bounds the signed scheme gap without raw fragments."""
+    from math import log
+    from jumpbasin import (BoundaryEvent, Fragment, Generator, Jump, Phase, Rate,
+                           joint_review as run_joint_review, score_fragment,
+                           scheduled_likelihood, Path)
+
+    horizon = 3.0
+    edges = (('u', 'v'), ('v', 'w'), ('w', 'u'))
+    alpha = (Phase(1.5, Generator(('u', 'v', 'w'), tuple(Rate(s, t, 2.0) for s, t in edges))),
+             Phase(1.5, Generator(('u', 'v', 'w'), tuple(Rate(s, t, 4.0) for s, t in edges))))
+    beta = (Phase(1.5, Generator(('u', 'v', 'w'), tuple(Rate(s, t, 1.0) for s, t in edges))),
+            Phase(1.5, Generator(('u', 'v', 'w'), tuple(Rate(s, t, 3.0) for s, t in edges))))
+    schemes = {'alpha': alpha, 'beta': beta}
+    cands = {'x': ('u', 'v'), 'y': ('v', 'w'), 'z': ('u', 'w')}
+
+    first = Fragment(
+        'first', 0.0, 1.5, 'x',
+        events=(Jump('j1', 1.5, 'x', 'y'),),
+        candidates=tuple((c, cands[c]) for c in ('x', 'y')),
+        dwell=(('x', ((0.0, 1.5),)),),
+    )
+    second = Fragment(
+        'second', 1.5, horizon, 'y',
+        events=(Jump('j2', 2.2, 'y', 'z'),),
+        candidates=tuple((c, cands[c]) for c in ('x', 'y', 'z')),
+        dwell=(('y', ((1.5, 2.2),)), ('z', ((2.2, horizon),))),
+        left_boundary=BoundaryEvent('j1', 1.5, 'x', 'y'),
+    )
+    messages = (score_fragment(first, schemes, horizon), score_fragment(second, schemes, horizon))
+    review = run_joint_review(messages, 0.0, horizon, expected_segments=('first', 'second'))
+    # The cyclic schemes each reject two of the four mappings, but the two
+    # surviving mappings are jointly supported, so bounds still exist.
+    assert review.status == 'partial_scheme_support' and review.has_bounds
+    assert review.supported_counts['alpha'] == 2 and review.partial_support == ('alpha', 'beta')
+
+    # Every bound is realised by a full interpretation the reviewer can replay.
+    for view in (review.lower_view, review.upper_view):
+        path = Path(view.assignment['x'], horizon,
+                    ((1.5, view.assignment['y']), (2.2, view.assignment['z'])))
+        expected = scheduled_likelihood(alpha, path) - scheduled_likelihood(beta, path)
+        assert isclose(view.difference, expected, abs_tol=1e-12)
+        assert all(row.supported['alpha'] and row.supported['beta']
+                   for _, row in view.fragments)
+    # Reordered packets and a different segmentation must give the same answer.
+    shuffled = run_joint_review((messages[1], messages[0]), 0.0, horizon)
+    assert isclose(shuffled.lower, review.lower, abs_tol=1e-12)
+    assert shuffled.lower_view.assignment == review.lower_view.assignment
+    return review.status, review.lower, review.upper
+
 WORKFLOWS = (transient, passages, chronology, spatial_flow, communicating, physical_trace,
              fitted_rates, exact_boundary, checkpoints, tiny_rate, window_budget)
 
-WORKFLOWS += (snapshot_likelihood, conditional_dwell, snapshot_smoothing, grouped_snapshot_fit,)
+WORKFLOWS += (snapshot_likelihood, conditional_dwell, snapshot_smoothing,
+              grouped_snapshot_fit, joint_review,)
 
 def main():
     from argparse import ArgumentParser

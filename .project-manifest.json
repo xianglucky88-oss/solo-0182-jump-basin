@@ -261,6 +261,30 @@
       ]
     },
     {
+      "id": "fragments",
+      "path": "jumpbasin/fragments.py",
+      "responsibility": "Fragment workers keep raw dwell and jumps, publishing local scores and support only.",
+      "entries": [
+        "Fragment",
+        "Jump",
+        "BoundaryEvent",
+        "FragmentMessage",
+        "LocalScore",
+        "score_fragment",
+        "reconstruct_path"
+      ]
+    },
+    {
+      "id": "joint_review",
+      "path": "jumpbasin/joint_review.py",
+      "responsibility": "Joint review of fragment messages into whole-trajectory bounds without raw fragments.",
+      "entries": [
+        "JointReview",
+        "ExtremumView",
+        "joint_review"
+      ]
+    },
+    {
       "id": "snapshots",
       "path": "jumpbasin/snapshots.py",
       "responsibility": "Discrete observations of a continuous path, with optional soft sensors.",
@@ -578,6 +602,26 @@
       "success": "用条件统计量估计绑定边的共同速率，用真实似然检查迭代",
       "failure": "共享边的暴露量归属错误",
       "verification": "python3 -m examples.workflows grouped-snapshot-fit"
+    },
+    {
+      "id": "joint-review",
+      "name": "不读原始片段，联合各端评分给出有符号对数似然差上下界",
+      "entry": "examples.workflows.joint_review",
+      "module_ids": [
+        "fragments",
+        "joint_review",
+        "schedule",
+        "rates",
+        "generators",
+        "schedule_exposure"
+      ],
+      "steps": [
+        "各端生成本地评分与支持状态消息",
+        "汇总端核对覆盖、边界事件与候选范围并求全程上下界"
+      ],
+      "success": "不读原始片段也能复算整轨有符号对数似然差上下界",
+      "failure": "漏段、冲突、无合法解释或共同支持为空分别可识别",
+      "verification": "python3 -m examples.workflows joint-review"
     }
   ],
   "complexity": {
@@ -595,7 +639,9 @@
       "前向后向快照推断",
       "泊松插入积分",
       "条件路径统计",
-      "共享速率 EM"
+      "共享速率 EM",
+      "分段联合评分",
+      "有符号似然差上下界"
     ]
   }
 }

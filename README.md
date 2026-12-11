@@ -32,5 +32,6 @@ python3 -m examples.workflows all
 | `conditional-dwell` | 从端点证据计算条件驻留时长和物理跳数，排除虚跳 |
 | `snapshot-smoothing` | 后续观测回传到早期状态，并保留软观测的权重 |
 | `grouped-snapshot-fit` | 用条件统计量估计绑定边的共同速率，用真实似然检查迭代 |
+| `joint-review` | 不读原始片段，联合各端评分给出有符号对数似然差上下界 |
 
 见 [计算规格](PROJECT_SPEC.md) 中的输入约定、数值与资源边界。
