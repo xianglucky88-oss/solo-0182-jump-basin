@@ -168,10 +168,102 @@ def grouped_snapshot_fit():
     assert abs(report.steps[-1].group_rates[0] + log(.4)) < 3e-6
     return report.steps[-1].group_rates, report.stop
 
+def periodic_batch():
+    """Distributed periodic batches keep one phase across arbitrary cut points."""
+    from jumpbasin.periodic_batch import (
+        BatchSegment,
+        PeriodicQuery,
+        PeriodicSchedule,
+        route_periodic_queries,
+        run_partition,
+    )
+
+    outgoing = one_way(0.8)
+    returning = Generator(
+        ("work", "ready"), (Rate("ready", "work", 1.2),)
+    )
+    schedule = PeriodicSchedule(
+        "workflow-periodic",
+        (Phase(0.7, outgoing), Phase(0.3, returning)),
+    )
+    points = (
+        ("p0", 0, 0.25),
+        ("p1", 1, 0.8),
+        ("p2", 2, 0.1),
+        ("p3", 3, 0.25),
+        ("p4", 5, 0.75),
+        ("p5", 6, 0.5),
+    )
+
+    cuts = ((0.0, 2.3, "batch-a0"), (2.3, 7.6, "batch-a1"))
+    segments = [BatchSegment(segment_id, schedule, start, end)
+                for start, end, segment_id in cuts]
+    queries = route_periodic_queries(
+        segments, points, probability_tolerance=1e-10, occupancy_tolerance=1e-8
+    )
+    partitioned = run_partition(
+        segments, queries, "work", shuffle_reports=True, seed=20261211
+    )
+    assert all(answer.valid for answer in partitioned.answers)
+
+    whole = [BatchSegment("whole", schedule, 0.0, 7.6)]
+    whole_queries = route_periodic_queries(
+        whole, points, probability_tolerance=1e-10, occupancy_tolerance=1e-8
+    )
+    centralized_shape = run_partition(whole, whole_queries, "work")
+    for answer, reference in zip(partitioned.answers, centralized_shape.answers):
+        assert all(isclose(x, y, abs_tol=1e-11)
+                   for x, y in zip(answer.probability, reference.probability))
+        assert all(isclose(x, y, abs_tol=1e-9)
+                   for x, y in zip(answer.occupancy, reference.occupancy))
+        assert answer.probability_interval[0][0] <= answer.probability[0]
+        assert answer.occupancy_interval[1][1] >= answer.occupancy[1]
+
+    tight_segment = BatchSegment("tight", schedule, 0.0, 1.0)
+    tight_query = PeriodicQuery(
+        "tight", "tight", 0, 0.25,
+        probability_tolerance=1e-30, occupancy_tolerance=1e-30,
+    )
+    tight = run_partition([tight_segment], [tight_query], "work").answers[0]
+    assert not tight.probability_valid and not tight.occupancy_valid
+    assert tight.probability_interval and tight.occupancy_interval
+
+    tiny_rate = 1e-9
+    cycles = 10**9
+    long_schedule = PeriodicSchedule(
+        "tiny-long", (Phase(1.0, one_way(tiny_rate)),)
+    )
+    long_segment = BatchSegment(
+        "long", long_schedule, 0.0, float(cycles) + 1.0
+    )
+    long_query = PeriodicQuery(
+        "long", "long", cycles, 0.0,
+        probability_tolerance=1e-8, occupancy_tolerance=1e-6,
+    )
+    long_answer = run_partition(
+        [long_segment], [long_query], "work"
+    ).answers[0]
+    assert long_answer.valid
+    assert isclose(
+        long_answer.occupancy[1],
+        (tiny_rate * cycles + expm1(-tiny_rate * cycles)) / tiny_rate,
+        rel_tol=1e-9,
+        abs_tol=1e-3,
+    )
+    return {
+        "queries": len(partitioned.answers),
+        "first_probability": partitioned.answers[0].probability,
+        "cut_consistency": "two mid-cycle cuts match uncut timeline",
+        "tight_reading_invalid": tight.valid is False,
+        "long_ready_occupation": long_answer.occupancy[1],
+    }
+
+
 WORKFLOWS = (transient, passages, chronology, spatial_flow, communicating, physical_trace,
              fitted_rates, exact_boundary, checkpoints, tiny_rate, window_budget)
 
 WORKFLOWS += (snapshot_likelihood, conditional_dwell, snapshot_smoothing, grouped_snapshot_fit,)
+WORKFLOWS += (periodic_batch,)
 
 def main():
     from argparse import ArgumentParser

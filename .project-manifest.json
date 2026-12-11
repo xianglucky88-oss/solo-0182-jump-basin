@@ -182,6 +182,22 @@
       ]
     },
     {
+      "id": "periodic_batch",
+      "path": "jumpbasin/periodic_batch.py",
+      "responsibility": "Answer periodic schedule queries across接续 batches with phase-preserving mid-cycle cuts, logarithmic cycle compression, certified probability and occupation envelopes, invalid-reading flags, and out-of-order aggregation.",
+      "entries": [
+        "PeriodicSchedule",
+        "BatchSegment",
+        "PeriodicQuery",
+        "QueryAnswer",
+        "SegmentReport",
+        "BatchWorker",
+        "ReplyAggregator",
+        "route_periodic_queries",
+        "run_partition"
+      ]
+    },
+    {
       "id": "poisson",
       "path": "jumpbasin/poisson.py",
       "responsibility": "Build full prefix weights with a geometric upper bound on the tail.",
@@ -578,6 +594,26 @@
       "success": "用条件统计量估计绑定边的共同速率，用真实似然检查迭代",
       "failure": "共享边的暴露量归属错误",
       "verification": "python3 -m examples.workflows grouped-snapshot-fit"
+    },
+    {
+      "id": "periodic-batch",
+      "name": "跨批周期相位、长周期对数压缩与误差区间",
+      "entry": "examples.workflows.periodic_batch",
+      "module_ids": [
+        "periodic_batch",
+        "schedule",
+        "generators",
+        "distribution"
+      ],
+      "steps": [
+        "构造可在周期中途切分的多批周期日程",
+        "乱序汇总各批回包并核对同一物理时点",
+        "用极大周期数检查对数复杂度与极小跳率累积",
+        "用不可达误差上限检查读数失效标记"
+      ],
+      "success": "不同批界下同一物理时点的概率和累计停留均落在各自可信区间内，长日程仍返回有效读数",
+      "failure": "批界重置周期相位、逐周期迭代或误差越限仍标记有效",
+      "verification": "python3 -m examples.workflows periodic-batch"
     }
   ],
   "complexity": {
