@@ -20,7 +20,7 @@ from .support import reachable
 from .tracefit import fit_observed
 from .transient import evolve
 
-from .observation_plan import Work
+from .observation_plan import Work, WorkExceeded
 from .snapshots import Snapshot, SnapshotPath
-from .smoothing import NoSnapshotSupport, smooth_snapshots
+from .smoothing import NoSnapshotSupport, SnapshotWorkExceeded, smooth_snapshots
 from .snapshot_fit import RateGroup, fit_snapshots
