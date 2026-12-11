@@ -13,6 +13,11 @@ class Evolution:
     occupancy_error: float
     windows: int
     series_terms: int
+    # Conservative bound on floating-point evaluation error of ``terminal``.
+    # Zero means the classical one-sided series interval applies (the truncated
+    # prefix is a lower bound); a positive value requests a symmetric enclosure
+    # around the computed mass for stiff, large-mean windows.
+    rounding_error: float = 0.0
 
     def probabilities(self):
         return labeled(self.states, self.terminal)
